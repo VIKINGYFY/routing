@@ -17,25 +17,28 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=cjdns
-PKG_VERSION:=20261113
+PKG_VERSION:=20261228
 PKG_RELEASE:=1
 
-PKG_SOURCE_DATE:=2025-12-10
-PKG_SOURCE_VERSION:=f5902acab6dd2f1a68bf6e4c89e352ed71f93698
-PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-f5902acab6dd.tar.gz
-PKG_SOURCE_URL:=https://codeload.github.com/cjdelisle/cjdns/tar.gz/$(PKG_SOURCE_VERSION)?
-PKG_HASH:=cdd781e69066813e920d6e5c5d45a188ca0144a3f159a2ecb461d91ada46481e
-PKG_BUILD_DIR:=$(BUILD_DIR)/cjdns-f5902acab6dd2f1a68bf6e4c89e352ed71f93698
+PKG_SOURCE_DATE:=2026-11-20
+PKG_SOURCE_VERSION:=0800214f6b812f6263cd96755247a2982e575e7f
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-vendor.tar.zst
+PKG_SOURCE_URL:=@OPENWRT
+PKG_SOURCE_PROTO:=cargo-vendor-github
+PKG_VENDOR_REPO:=cjdelisle/cjdns
+PKG_VENDOR_TAG:=$(PKG_SOURCE_VERSION)
+PKG_VENDOR_HASH:=7b6324ca85bab442815e9fea92f12e3372f30621dc0665029881538a74359a7a
+PKG_HASH:=fa5ab7b619953de94629532fc225b25340efe517c0f5d6596a08d6558aa2583e
 
 PKG_MAINTAINER:=William Fleurant <meshnet@protonmail.com>
 PKG_LICENSE:=GPL-3.0-or-later
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=rust/host node/host
+PKG_BUILD_DEPENDS:=node/host
 PKG_BUILD_PARALLEL:=1
 
 include $(INCLUDE_DIR)/package.mk
-include $(TOPDIR)/feeds/packages/lang/rust/rust-package.mk
+include $(INCLUDE_DIR)/rust-package.mk
 
 define Package/cjdns
 	SECTION:=net
@@ -43,7 +46,7 @@ define Package/cjdns
 	SUBMENU:=Routing and Redirection
 	TITLE:=Encrypted near-zero-conf mesh routing protocol
 	URL:=https://github.com/cjdelisle/cjdns
-	DEPENDS:=$(RUST_ARCH_DEPENDS) @IPV6 +kmod-tun +libnl-tiny +libpthread +librt \
+	DEPENDS:=$(RUST_PKG_DEPENDS) @IPV6 +kmod-tun +libnl-tiny +libpthread +librt \
 		+libuci-lua +lua-bencode +dkjson +luasocket +lua-sha2
 endef
 
@@ -60,7 +63,7 @@ define Package/cjdns-tests
 	SUBMENU:=Routing and Redirection
 	TITLE:=cjdns test cases
 	URL:=https://github.com/cjdelisle/cjdns
-	DEPENDS:=$(RUST_ARCH_DEPENDS) +libpthread +librt
+	DEPENDS:=$(RUST_PKG_DEPENDS) +libpthread +librt
 endef
 
 define Package/cjdns-tests/description
@@ -81,6 +84,7 @@ PKG_DO_VARS+= UCLIBC=1
 endif
 
 define Build/Compile
+	+cd "$(PKG_BUILD_DIR)" && \
 	$(CARGO_PKG_VARS) \
 		CROSS=true \
 		CC="$(TARGET_CC_NOCACHE)" \
@@ -92,7 +96,7 @@ define Build/Compile
 		TARGET_ARCH="$(ARCH)" \
 		SSP_SUPPORT="$(CONFIG_SSP_SUPPORT)" \
 		$(PKG_DO_VARS) \
-		cargo build --manifest-path $(PKG_BUILD_DIR)/Cargo.toml \
+		$(CARGO) build --target $(RUSTC_TARGET_ARCH) \
 			--workspace --bins --profile $(CARGO_PKG_PROFILE) \
 			$(CARGO_PKG_ARGS) $(if $(filter --jobserver%,$(PKG_JOBS)),,-j1)
 endef

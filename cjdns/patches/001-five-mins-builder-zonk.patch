@@ -1,7 +1,7 @@
 --- a/node_build/builder.js
 +++ b/node_build/builder.js
-@@ -277,8 +277,8 @@ const execJs = function (js, ctx, file,
-     js = '"use strict";' + qs.join("'");
+@@ -339,8 +339,8 @@ const execJs = function (js, ctx, file,
+     js = '[' + qs.join('"') + ']';
  
      const to = setTimeout(function () {
 -        throw new Error("Inline JS did not return after 120 seconds [" + js + "]");
@@ -9,5 +9,5 @@
 +        throw new Error("Inline JS did not return after 5 minutes [" + js + "]");
 +    }, 300000);
  
-     nThen(function (waitFor) {
- 
+     try {
+         const jsobj = JSON.parse(js);
