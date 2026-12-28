@@ -1,9 +1,13 @@
 #!/bin/sh
 
+# shellcheck shell=busybox
+
 case "$PKG_NAME" in
 batmand)
-	# Date-based package versions are separate from the upstream Git revision.
-	batmand -v 2>&1 | grep -Eq '^B[.]A[.]T[.]M[.]A[.]N[.] [0-9a-f]{40} [(]compatibility version [0-9]+[)]$'
+	# The binary reports the full Git revision independently of the package date.
+	output="$(batmand -v 2>&1)"
+	echo "$output"
+	echo "$output" | grep -Eq '^B[.]A[.]T[.]M[.]A[.]N[.] [0-9a-f]{40} [(]compatibility version [0-9]+[)]$'
 	;;
 
 *)
